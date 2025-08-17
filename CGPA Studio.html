@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CGPA Studio — Plan • Track • Level Up</title>
+  <style>
+    :root {
+      --bg: #0f172a;            /* slate-900 */
+      --panel: #111827;         /* gray-900 */
+      --muted: #94a3b8;         /* slate-400 */
+      --text: #e5e7eb;          /* gray-200 */
+      --acc: #22c55e;           /* green-500 */
+      --acc-2: #38bdf8;         /* sky-400 */
+      --warn: #f59e0b;          /* amber-500 */
+      --bad: #ef4444;           /* red-500 */
+      --card: #0b1220;          /* custom */
+      --ring: rgba(56,189,248,.35);
+    }
+    [data-theme="light"] {
+      --bg: #f8fafc;           /* slate-50 */
+      --panel: #ffffff;         /* white */
+      --muted: #64748b;         /* slate-500 */
+      --text: #0f172a;          /* slate-900 */
+      --acc: #16a34a;           /* green-600 */
+      --acc-2: #0284c7;         /* sky-600 */
+      --warn: #d97706;          /* amber-600 */
+      --bad: #dc2626;           /* red-600 */
+      --card: #f1f5f9;          /* slate-100 */
+      --ring: rgba(2,132,199,.25);
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0; font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji";
+      background: linear-gradient(120deg, var(--bg), #0b1020 35%, var(--bg));
+      color: var(--text);
+    }
+    .container { max-width: 1080px; margin: 0 auto; padding: 24px; }
+    header {
+      display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 12px 0 22px;
+    }
+    .title { display:flex; align-items:center; gap:12px; }
+    .title h1 { margin: 0; font-size: clamp(20px, 3vw, 30px); letter-spacing: .5px; }
+    .badge { font-size: 12px; padding: 4px 8px; border-radius: 999px; color:#0c111b; background: linear-gradient(135deg, #a7f3d0, #93c5fd); font-weight: 700; }
+    .row { display:flex; flex-wrap: wrap; gap: 16px; }
+    .card {
+      background: linear-gradient(180deg, var(--panel), var(--card));
+      border: 1px solid rgba(148,163,184,.15);
+      border-radius: 16px; padding: 16px; box-shadow: 0 10px 30px rgba(2,8,23,.35);
+    }
+    .kpi { flex:1 1 240px; display:grid; grid-template-columns: auto 1fr auto; align-items:center; gap:10px; }
+    .kpi .label { font-size: 12px; color: var(--muted); }
+    .kpi .value { font-size: 28px; font-weight: 800; }
+    .ring { width: 56px; height: 56px; position: relative; }
+    .ring svg { transform: rotate(-90deg); }
+    .ring .txt { position:absolute; inset:0; display:grid; place-items:center; font-size:12px; color: var(--muted); }
+
+    .toolbar { display:flex; gap:8px; align-items:center; }
+    button, .btn {
+      background: linear-gradient(180deg, #1f2937, #0b1220);
+      color: #e5e7eb; border: 1px solid rgba(148,163,184,.2); padding: 10px 14px; border-radius: 12px; cursor: pointer; font-weight: 700;
+      transition: transform .06s ease, box-shadow .2s ease, background .2s ease;
+    }
+    button:hover { transform: translateY(-1px); box-shadow: 0 8px 22px rgba(2,8,23,.35); }
+    button:active { transform: translateY(0); }
+    .btn-ghost { background: transparent; }
+    .btn-accent { background: linear-gradient(180deg, #0ea5e9, #0284c7); border-color: transparent; }
+    .btn-green { background: linear-gradient(180deg, #22c55e, #16a34a); border-color: transparent; }
+
+    .grid { display:grid; gap:16px; grid-template-columns: 1fr; }
+    @media (min-width: 900px) { .grid { grid-template-columns: 3fr 2fr; } }
+
+    .tabs { display:flex; gap:8px; flex-wrap: wrap; }
+    .tab { padding: 8px 12px; border-radius:10px; border:1px solid rgba(148,163,184,.18); cursor:pointer; font-weight:700; }
+    .tab.active { background: linear-gradient(180deg, #1f2937, #0b1220); box-shadow: inset 0 0 0 1px rgba(148,163,184,.25); }
+
+    .semester { border: 1px dashed rgba(148,163,184,.25); border-radius: 14px; padding: 12px; margin-bottom: 12px; }
+    .semester header { margin: 0 0 10px; }
+    .semester-title { font-weight: 800; }
+    .course-row { display:grid; grid-template-columns: 1.2fr .6fr .8fr auto; gap:8px; align-items:center; margin-bottom:8px; }
+    .course-row input, .course-row select, input[type="number"], input[type="text"] { width:100%; padding: 9px 10px; border-radius:10px; border:1px solid rgba(148,163,184,.25); background: transparent; color: var(--text); }
+
+    .empty { color: var(--muted); font-size: 14px; text-align:center; padding: 12px; border-radius: 12px; border: 1px dashed rgba(148,163,184,.25); }
+
+    .panel-title { font-weight: 900; letter-spacing:.3px; margin: 0 0 10px; }
+    .muted { color: var(--muted); font-size: 13px; }
+
+    .scale-table { width: 100%; border-collapse: collapse; }
+    .scale-table th, .scale-table td { padding: 8px 10px; border-bottom: 1px solid rgba(148,163,184,.15); text-align:left; }
+    .scale-row input { width: 100%; padding: 8px; border-radius: 10px; border: 1px solid rgba(148,163,184,.25); background: transparent; color: var(--text); }
+
+    .note { font-size: 12px; color: var(--muted); }
+    .tag { font-size: 11px; padding: 4px 8px; border: 1px solid rgba(148,163,184,.25); border-radius:999px; color: var(--muted); }
+
+    .badges { display:flex; gap:8px; flex-wrap: wrap; }
+    .badge-earn { background: linear-gradient(180deg, #10b981, #059669); color:white; }
+
+    .footer { margin-top: 18px; display:flex; gap:8px; align-items:center; justify-content:space-between; }
+    .quote { font-style: italic; color: var(--muted); }
+    .links { display:flex; gap:8px; }
+    .hidden { display:none !important; }
+
+    .progressbar { width: 100%; height: 12px; background: rgba(148,163,184,.2); border-radius: 999px; overflow:hidden; }
+    .progressbar > div { height: 100%; background: linear-gradient(90deg, #22c55e, #38bdf8); width: 0%; }
+
+    .pill { font-size: 12px; padding: 6px 10px; border-radius: 999px; background: rgba(56,189,248,.12); color: #93c5fd; border: 1px solid var(--ring); }
+    .danger { background: rgba(239,68,68,.12); color: #fecaca; border-color: rgba(239,68,68,.3); }
+  </style>
+</head>
+<body data-theme="dark">
+  <div class="container">
+    <header>
+      <div class="title">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M12 3l2.6 5.3L20 9l-4 3.9L17.2 19 12 16.2 6.8 19 8 12.9 4 9l5.4-.7L12 3z" stroke="url(#g)" stroke-width="1.4" fill="none"/>
+          <defs>
+            <linearGradient id="g" x1="0" y1="0" x2="24" y2="24">
+              <stop stop-color="#38bdf8"/>
+              <stop offset="1" stop-color="#22c55e"/>
+            </linearGradient>
+          </defs>
+        </svg>
+        <h1>CGPA Studio <span class="badge">beta</span></h1>
+      </div>
+      <div class="toolbar">
+        <span class="tag" id="saveIndicator">autosaved</span>
+        <button id="themeBtn" class="btn-ghost" title="Toggle theme">🌓 Theme</button>
+        <button id="exportBtn" title="Export data">⬇ Export</button>
+        <button id="importBtn" title="Import data">⬆ Import</button>
+        <input type="file" id="fileInput" class="hidden" accept="application/json" />
+      </div>
+    </header>
+
+    <div class="row">
+      <div class="kpi card">
+        <div class="ring" title="Overall CGPA">
+          <svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="16" stroke="rgba(148,163,184,.25)" stroke-width="4" fill="none" /><circle id="ringCGPA" cx="18" cy="18" r="16" stroke="url(#g)" stroke-linecap="round" stroke-width="4" fill="none" stroke-dasharray="0 100"/></svg>
+          <div class="txt">CGPA</div>
+        </div>
+        <div>
+          <div class="label">Current CGPA</div>
+          <div class="value" id="cgpaValue">0.00</div>
+        </div>
+        <div class="pill" id="standingPill">Good standing</div>
+      </div>
+      <div class="kpi card">
+        <div class="ring" title="Semester GPA">
+          <svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="16" stroke="rgba(148,163,184,.25)" stroke-width="4" fill="none" /><circle id="ringSGPA" cx="18" cy="18" r="16" stroke="url(#g)" stroke-linecap="round" stroke-width="4" fill="none" stroke-dasharray="0 100"/></svg>
+          <div class="txt">SGPA</div>
+        </div>
+        <div>
+          <div class="label">Active Sem GPA</div>
+          <div class="value" id="sgpaValue">0.00</div>
+        </div>
+        <div class="tag" id="creditsInfo">0 credits</div>
+      </div>
+      <div class="kpi card">
+        <div class="ring" title="Target Progress">
+          <svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="16" stroke="rgba(148,163,184,.25)" stroke-width="4" fill="none" /><circle id="ringTarget" cx="18" cy="18" r="16" stroke="url(#g)" stroke-linecap="round" stroke-width="4" fill="none" stroke-dasharray="0 100"/></svg>
+          <div class="txt">Goal</div>
+        </div>
+        <div>
+          <div class="label">Target CGPA</div>
+          <div class="value" id="targetValue">3.50</div>
+        </div>
+        <div class="toolbar">
+          <input id="targetInput" type="number" min="0" max="4" step="0.01" value="3.50" title="Set target CGPA" />
+          <button class="btn-accent" id="recalcToTarget">Plan</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid">
+      <section class="card">
+        <div class="tabs" role="tablist">
+          <div class="tab active" data-tab="calc" role="tab">Calculator</div>
+          <div class="tab" data-tab="planner" role="tab">What‑If Planner</div>
+          <div class="tab" data-tab="scale" role="tab">Grade Scale</div>
+          <div class="tab" data-tab="tips" role="tab">Insights</div>
+        </div>
+        <hr style="border-color: rgba(148,163,184,.15); border-style: solid; border-width: 0 0 1px; margin: 10px 0 16px;"/>
+
+        <!-- Calculator Tab -->
+        <div id="tab-calc">
+          <div class="toolbar" style="justify-content: space-between; margin-bottom: 8px;">
+            <div class="toolbar" style="gap:6px;">
+              <button class="btn-green" id="addSemester">+ Add semester</button>
+              <button id="addCourse">+ Add course</button>
+              <span class="note">Active semester: <strong id="activeSemName">Sem 1</strong></span>
+            </div>
+            <div class="toolbar">
+              <button class="danger" id="clearSem">Clear semester</button>
+              <button class="btn-ghost" id="deleteSem">Delete semester</button>
+            </div>
+          </div>
+
+          <div id="semesters"></div>
+        </div>
+
+        <!-- Planner Tab -->
+        <div id="tab-planner" class="hidden">
+          <h3 class="panel-title">What‑If Planner</h3>
+          <p class="muted">Use sliders to simulate grades for your <span id="plannerSemName">active semester</span> and see how it affects your CGPA.</p>
+
+          <div id="plannerPanel"></div>
+          <div class="progressbar" style="margin-top: 12px;">
+            <div id="plannerProgress"></div>
+          </div>
+          <div class="toolbar" style="margin-top: 10px;">
+            <span class="tag">Projected CGPA: <strong id="projectedCGPA">0.00</strong></span>
+            <span class="tag">Projected SGPA: <strong id="projectedSGPA">0.00</strong></span>
+          </div>
+        </div>
+
+        <!-- Scale Tab -->
+        <div id="tab-scale" class="hidden">
+          <h3 class="panel-title">Grade Scale</h3>
+          <p class="muted">Customize your institution's grade points. These apply to all calculations.</p>
+          <table class="scale-table" id="scaleTable" aria-label="Grade scale editor">
+            <thead>
+              <tr><th>Grade</th><th>Point</th><th>Min % (optional)</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+          <div class="toolbar" style="margin-top: 10px;">
+            <button id="addScaleRow">+ Add grade</button>
+            <button id="resetScale">Reset</button>
+          </div>
+          <p class="note" style="margin-top:8px;">Tip: Add your university's +/- grades or use percentages. Only the point is required.</p>
+        </div>
+
+        <!-- Tips Tab -->
+        <div id="tab-tips" class="hidden">
+          <h3 class="panel-title">Insights & Achievements</h3>
+          <div class="badges" id="badges"></div>
+          <ul id="insights"></ul>
+        </div>
+      </section>
+
+      <aside class="card">
+        <h3 class="panel-title">Quick Actions</h3>
+        <div class="toolbar" style="flex-wrap: wrap; gap:8px 8px;">
+          <button id="btnNudge">🎯 Nudge plan</button>
+          <button id="btnHonor">⭐ Honor roll?</button>
+          <button id="btnTip">💡 Study tip</button>
+        </div>
+        <hr style="border-color: rgba(148,163,184,.1); border-style: solid; border-width: 0 0 1px; margin: 12px 0;"/>
+
+        <h4 style="margin:8px 0;">Semester Summary</h4>
+        <div class="toolbar" style="justify-content: space-between;">
+          <span class="tag">Courses: <strong id="sumCourses">0</strong></span>
+          <span class="tag">Credits: <strong id="sumCredits">0</strong></span>
+          <span class="tag">SGPA: <strong id="sumSGPA">0.00</strong></span>
+        </div>
+        <div style="height: 140px; margin: 12px 0; position:relative;">
+          <canvas id="spark" width="600" height="140" style="width:100%; height:100%; border-radius:12px; background: rgba(148,163,184,.08);"></canvas>
+        </div>
+
+        <h4 style="margin:8px 0;">Target Helper</h4>
+        <p class="muted">How many credits of <strong>A (4.0)</strong> do you need to hit your target?</p>
+        <div class="toolbar">
+          <button id="calcNeeded">Calculate</button>
+          <span class="tag">Needed: <strong id="neededCredits">0</strong></span>
+        </div>
+      </aside>
+    </div>
+
+    <div class="footer">
+      <div class="quote" id="quote"></div>
+      <div class="links">
+        <span class="note">Made for students · Offline • Autosaves</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ===== Utilities =====
+    const $ = (q, el=document) => el.querySelector(q);
+    const $$ = (q, el=document) => Array.from(el.querySelectorAll(q));
+    const clamp = (v, min, max) => Math.min(Math.max(v, min), max);
+
+    const defaultScale = [
+      { grade: 'A+', point: 4.0, min: 95 },
+      { grade: 'A',  point: 4.0, min: 90 },
+      { grade: 'A-', point: 3.7, min: 85 },
+      { grade: 'B+', point: 3.3, min: 80 },
+      { grade: 'B',  point: 3.0, min: 75 },
+      { grade: 'B-', point: 2.7, min: 70 },
+      { grade: 'C+', point: 2.3, min: 65 },
+      { grade: 'C',  point: 2.0, min: 60 },
+      { grade: 'D',  point: 1.0, min: 50 },
+      { grade: 'F',  point: 0.0, min: 0  }
+    ];
+
+    const quotes = [
+      'Small study sprints beat big crams. 25 minutes on, 5 off.',
+      'Past you did the hard part by showing up. Future you says thanks.',
+      'Replace "I must" with "I choose to"—it changes everything.',
+      'Sleep is the secret cheat code for memory. Use it.',
+      'Progress over perfection. Iterate your semester.'
+    ];
+
+    function uid() { return Math.random().toString(36).slice(2, 9); }
+
+    // ===== State =====
+    const state = JSON.parse(localStorage.getItem('cgpaStudio') || 'null') || {
+      theme: 'dark',
+      target: 3.5,
+      scale: defaultScale,
+      semesters: [
+        { id: uid(), name: 'Sem 1', courses: [] }
+      ],
+      activeSemId: null,
+      sgpaHistory: []
+    };
+    if (!state.activeSemId) state.activeSemId = state.semesters[0].id;
+
+    // ===== Persistence =====
+    function save() {
+      localStorage.setItem('cgpaStudio', JSON.stringify(state));
+      const tag = $('#saveIndicator');
+      tag.textContent = 'saved';
+      setTimeout(() => tag.textContent = 'autosaved', 800);
+    }
+
+    // ===== Grade scale handling =====
+    function gradePointFor(input) {
+      // input can be letter (A-, B+) or percentage number/string
+      const s = state.scale;
+      if (typeof input === 'string') {
+        // letter grade
+        const found = s.find(x => x.grade.toLowerCase() === input.toLowerCase());
+        if (found) return found.point;
+        // maybe percentage in string form
+        const pct = parseFloat(input);
+        if (!isNaN(pct)) return gradePointFor(pct);
+      }
+      if (typeof input === 'number') {
+        // percentage -> find row with min <= pct and closest
+        const rows = [...s].sort((a,b)=>b.min - a.min);
+        const row = rows.find(r => input >= (r.min ?? -Infinity)) || rows[rows.length-1];
+        return row.point;
+      }
+      return 0;
+    }
+
+    // ===== Calculations =====
+    function calcSemesterGPA(sem) {
+      let pts = 0, creds = 0;
+      for (const c of sem.courses) {
+        const cr = parseFloat(c.credits) || 0;
+        const gp = ('point' in c && c.point !== undefined)
+          ? parseFloat(c.point)
+          : gradePointFor(c.grade ?? c.percent ?? 'F');
+        pts += gp * cr; creds += cr;
+      }
+      return { sgpa: creds>0 ? (pts/creds) : 0, credits: creds };
+    }
+
+    function calcCGPA() {
+      let totalPts = 0, totalCreds = 0;
+      for (const sem of state.semesters) {
+        const { sgpa, credits } = calcSemesterGPA(sem);
+        totalPts += sgpa * credits; totalCreds += credits;
+      }
+      return { cgpa: totalCreds>0 ? (totalPts/totalCreds) : 0, totalCreds };
+    }
+
+    // ===== Rendering =====
+    function setRing(el, value, max=4) {
+      const pct = clamp((value/max)*100, 0, 100);
+      const circ = 2 * Math.PI * 16; // r=16
+      el.setAttribute('stroke-dasharray', `${(pct/100)*circ} ${circ}`);
+    }
+
+    function renderScale() {
+      const tbody = $('#scaleTable tbody');
+      tbody.innerHTML = '';
+      state.scale.forEach((row, idx) => {
+        const tr = document.createElement('tr'); tr.className = 'scale-row';
+        tr.innerHTML = `
+          <td><input data-k="grade" value="${row.grade}"/></td>
+          <td><input data-k="point" type="number" step="0.01" min="0" max="4" value="${row.point}"/></td>
+          <td><input data-k="min" type="number" step="1" min="0" max="100" value="${row.min ?? ''}" placeholder="e.g. 85"/></td>
+          <td><button data-action="del-scale" data-idx="${idx}" class="btn-ghost">🗑</button></td>
+        `;
+        tbody.appendChild(tr);
+      });
+      tbody.addEventListener('input', (e) => {
+        const tr = e.target.closest('tr');
+        if (!tr) return;
+        const idx = [...tbody.children].indexOf(tr);
+        const inputs = $$('input', tr);
+        const row = { grade: inputs[0].value, point: parseFloat(inputs[1].value)||0, min: inputs[2].value===''? undefined: parseFloat(inputs[2].value) };
+        state.scale[idx] = row; save(); updateAll();
+      });
+      tbody.addEventListener('click', (e) => {
+        if (e.target.matches('button[data-action="del-scale"]')) {
+          const i = parseInt(e.target.dataset.idx);
+          state.scale.splice(i,1); save(); renderScale(); updateAll();
+        }
+      });
+    }
+
+    function renderSemesters() {
+      const wrap = $('#semesters');
+      wrap.innerHTML = '';
+      for (const sem of state.semesters) {
+        const isActive = sem.id === state.activeSemId;
+        const box = document.createElement('div');
+        box.className = 'semester';
+        box.innerHTML = `
+          <header style="display:flex; align-items:center; justify-content:space-between;">
+            <div>
+              <span class="semester-title" contenteditable="true" data-sem-title="${sem.id}">${sem.name}</span>
+              ${isActive ? '<span class="pill" style="margin-left:8px;">Active</span>' : ''}
+            </div>
+            <div class="toolbar">
+              <button data-action="set-active" data-id="${sem.id}" class="btn-ghost">Use</button>
+              <button data-action="add-course" data-id="${sem.id}">+ Course</button>
+            </div>
+          </header>
+          <div class="rows"></div>
+        `;
+        const rows = $('.rows', box);
+        if (sem.courses.length === 0) {
+          rows.innerHTML = '<div class="empty">No courses yet. Add one! 🎓</div>';
+        } else {
+          for (const c of sem.courses) {
+            const row = document.createElement('div');
+            row.className = 'course-row';
+            row.dataset.courseId = c.id;
+            row.innerHTML = `
+              <input type="text" placeholder="Course name" value="${c.name || ''}"/>
+              <input type="number" placeholder="Credits" min="0" step="0.5" value="${c.credits || ''}"/>
+              <select>
+                ${state.scale.map(s=>`<option ${c.grade===s.grade?'selected':''}>${s.grade}</option>`).join('')}
+              </select>
+              <div class="toolbar">
+                <input type="number" step="0.01" min="0" max="4" value="${c.point ?? ''}" title="Override grade point (optional)" placeholder="pt" style="width:80px;"/>
+                <button class="btn-ghost" data-action="del-course">🗑</button>
+              </div>
+            `;
+            rows.appendChild(row);
+
+            // listeners per row
+            const [nameEl, crEl, gradeEl, tools] = row.children;
+            nameEl.addEventListener('input', ()=>{ c.name = nameEl.value; save(); updateAll(); });
+            crEl.addEventListener('input', ()=>{ c.credits = parseFloat(crEl.value)||0; save(); updateAll(); });
+            gradeEl.addEventListener('change', ()=>{ c.grade = gradeEl.value; c.point = (c.point===undefined? undefined : c.point); save(); updateAll(); });
+            $('input[type="number"]', tools).addEventListener('input', (e)=>{ const v = e.target.value; c.point = v===''? undefined : parseFloat(v)||0; save(); updateAll(); });
+            $('[data-action="del-course"]', tools).addEventListener('click', ()=>{
+              const i = sem.courses.findIndex(x=>x.id===c.id);
+              sem.courses.splice(i,1); save(); renderSemesters(); updateAll();
+            });
+          }
+        }
+
+        // header controls
+        box.addEventListener('click', (e)=>{
+          const btn = e.target.closest('button[data-action]');
+          if (!btn) return;
+          const act = btn.dataset.action;
+          if (act==='set-active') { state.activeSemId = btn.dataset.id; save(); renderSemesters(); updateAll(); }
+          if (act==='add-course') { addCourseTo(sem.id); }
+        });
+
+        // title edit
+        $('[data-sem-title]', box).addEventListener('blur', (e)=>{
+          sem.name = e.target.textContent.trim() || sem.name; save(); updateAll();
+        });
+
+        wrap.appendChild(box);
+      }
+
+      // toolbar actions
+      $('#addCourse').onclick = () => addCourseTo(state.activeSemId);
+      $('#addSemester').onclick = () => {
+        const n = state.semesters.length+1;
+        state.semesters.push({ id: uid(), name: `Sem ${n}`, courses: [] });
+        state.activeSemId = state.semesters[state.semesters.length-1].id;
+        save(); renderSemesters(); updateAll();
+      };
+      $('#clearSem').onclick = () => {
+        const sem = state.semesters.find(s=>s.id===state.activeSemId);
+        if (!sem) return; sem.courses = []; save(); renderSemesters(); updateAll();
+      };
+      $('#deleteSem').onclick = () => {
+        if (state.semesters.length===1) return alert('Keep at least one semester.');
+        const i = state.semesters.findIndex(s=>s.id===state.activeSemId);
+        state.semesters.splice(i,1);
+        state.activeSemId = state.semesters[0].id;
+        save(); renderSemesters(); updateAll();
+      };
+
+      // UI labels
+      const activeSem = state.semesters.find(s=>s.id===state.activeSemId);
+      $('#activeSemName').textContent = activeSem?.name || '—';
+      $('#plannerSemName').textContent = activeSem?.name || '—';
+    }
+
+    function addCourseTo(semId) {
+      const sem = state.semesters.find(s=>s.id===semId);
+      if (!sem) return;
+      sem.courses.push({ id: uid(), name:'', credits:3, grade: state.scale[0].grade });
+      save(); renderSemesters(); updateAll();
+    }
+
+    // ===== Planner =====
+    function renderPlanner() {
+      const panel = $('#plannerPanel');
+      panel.innerHTML = '';
+      const sem = state.semesters.find(s=>s.id===state.activeSemId);
+      if (!sem || sem.courses.length===0) {
+        panel.innerHTML = '<div class="empty">Add courses in Calculator first.</div>';
+        return;
+      }
+      for (const c of sem.courses) {
+        const gp = ('point' in c && c.point !== undefined) ? parseFloat(c.point) : gradePointFor(c.grade);
+        const row = document.createElement('div');
+        row.style.margin = '10px 0';
+        row.innerHTML = `
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+            <div><strong>${c.name || 'Untitled course'}</strong><div class="muted">${c.credits||0} credits</div></div>
+            <input type="range" min="0" max="4" step="0.01" value="${gp}" style="flex:1; margin: 0 12px;"/>
+            <span class="tag">GP: <strong class="gp">${gp.toFixed(2)}</strong></span>
+          </div>
+        `;
+        const slider = $('input[type="range"]', row);
+        const label = $('.gp', row);
+        slider.addEventListener('input', ()=>{ label.textContent = parseFloat(slider.value).toFixed(2); updateProjection(); });
+        panel.appendChild(row);
+      }
+      updateProjection();
+    }
+
+    function updateProjection() {
+      const sem = state.semesters.find(s=>s.id===state.activeSemId);
+      if (!sem) return;
+      const sliders = $$('#plannerPanel input[type="range"]');
+      let pts = 0, cr = 0;
+      sem.courses.forEach((c, i)=>{ const gp = parseFloat(sliders[i].value); pts += gp * (parseFloat(c.credits)||0); cr += parseFloat(c.credits)||0; });
+      const sgpa = cr>0 ? (pts/cr) : 0;
+      const other = state.semesters.filter(s=>s.id!==sem.id);
+      let totalPts = sgpa*cr, totalCr = cr;
+      for (const s of other) { const { sgpa: sG, credits } = calcSemesterGPA(s); totalPts += sG*credits; totalCr += credits; }
+      const cgpa = totalCr>0 ? (totalPts/totalCr) : 0;
+      $('#projectedCGPA').textContent = cgpa.toFixed(2);
+      $('#projectedSGPA').textContent = sgpa.toFixed(2);
+      $('#plannerProgress').style.width = `${clamp((cgpa/4)*100,0,100)}%`;
+      setRing($('#ringTarget'), cgpa, 4);
+    }
+
+    // ===== Insights & Badges =====
+    function renderInsights() {
+      const list = $('#insights'); list.innerHTML = '';
+      const { cgpa, totalCreds } = calcCGPA();
+      const active = state.semesters.find(s=>s.id===state.activeSemId);
+      const { sgpa, credits } = active ? calcSemesterGPA(active) : { sgpa:0, credits:0 };
+      const tips = [];
+      if (credits>18) tips.push('Heavy load: consider spreading challenging courses across semesters.');
+      if (sgpa < cgpa && credits>0) tips.push('Your active semester is below CGPA—nudge grades in planner to protect your average.');
+      if (sgpa >= 3.7 && credits>=12) tips.push('You are in honors territory—check requirements for Dean’s List.');
+      if (totalCreds === 0) tips.push('Add courses to get started. A plan beats a wish.');
+      if (tips.length===0) tips.push('Looking good. Keep compounding small wins!');
+      for (const t of tips) { const li=document.createElement('li'); li.textContent=t; list.appendChild(li); }
+
+      // badges
+      const b = $('#badges'); b.innerHTML='';
+      const badgeData = [];
+      if (cgpa>=3.5) badgeData.push('Honor Hopeful');
+      if (sgpa>=3.8) badgeData.push('Perfect Pace');
+      if (totalCreds>=100) badgeData.push('Century Credits');
+      if (state.semesters.length>=6) badgeData.push('Long Haul');
+      if (badgeData.length===0) badgeData.push('Starter Badge');
+      for (const name of badgeData) {
+        const s = document.createElement('span'); s.className='pill'; s.textContent=name; b.appendChild(s);
+      }
+    }
+
+    // ===== Sparkline =====
+    function drawSpark() {
+      const canvas = $('#spark'); const ctx = canvas.getContext('2d');
+      const w = canvas.width, h = canvas.height; ctx.clearRect(0,0,w,h);
+      const points = state.sgpaHistory.slice(-20);
+      if (points.length===0) return;
+      const max = 4, min = 0; const pad = 16;
+      const step = (w - pad*2) / Math.max(points.length-1,1);
+      ctx.lineWidth = 2; ctx.strokeStyle = '#93c5fd';
+      ctx.beginPath();
+      points.forEach((p, i)=>{
+        const x = pad + i*step;
+        const y = pad + (1 - (p-min)/(max-min)) * (h-pad*2);
+        if (i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+      });
+      ctx.stroke();
+      // fill gradient
+      const g = ctx.createLinearGradient(0,0,0,h);
+      g.addColorStop(0,'rgba(147,197,253,.35)');
+      g.addColorStop(1,'rgba(147,197,253,0)');
+      ctx.fillStyle = g; ctx.lineTo(w-pad,h-pad); ctx.lineTo(pad,h-pad); ctx.closePath(); ctx.fill();
+    }
+
+    // ===== Target helper =====
+    function creditsNeededForTarget() {
+      const target = state.target;
+      const { cgpa, totalCreds } = calcCGPA();
+      const remaining = 120 - totalCreds; // assume 120 credits program (edit as needed)
+      if (remaining <= 0) return 0;
+      // Let x = credits at 4.0 needed to reach target by graduation
+      // new_cgpa = (cgpa*totalCreds + 4.0*x + 3.0*(remaining-x)) / (totalCreds + remaining) >= target
+      // assume remaining credits not x are 3.0 (B) as baseline; solve for x
+      const A = cgpa*totalCreds + 3.0*remaining - 3.0*0; // simplify terms
+      const denom = totalCreds + remaining;
+      let x = (target*denom - A) / (4.0 - 3.0);
+      x = Math.ceil(clamp(x, 0, remaining));
+      return x;
+    }
+
+    // ===== Tabs & Theme =====
+    function switchTab(name) {
+      ['calc','planner','scale','tips'].forEach(n=>{
+        const el = document.getElementById(`tab-${n}`); const t = $(`.tab[data-tab="${n}"]`);
+        if (n===name) { el.classList.remove('hidden'); t.classList.add('active'); }
+        else { el.classList.add('hidden'); t.classList.remove('active'); }
+      });
+    }
+
+    function setTheme(theme) {
+      document.body.setAttribute('data-theme', theme);
+      state.theme = theme; save();
+    }
+
+    // ===== Global UI Updates =====
+    function updateAll() {
+      // KPIs
+      const { cgpa, totalCreds } = calcCGPA();
+      $('#cgpaValue').textContent = cgpa.toFixed(2);
+      $('#creditsInfo').textContent = `${totalCreds} credits`;
+      setRing($('#ringCGPA'), cgpa, 4);
+
+      const active = state.semesters.find(s=>s.id===state.activeSemId);
+      const { sgpa, credits } = active ? calcSemesterGPA(active) : { sgpa:0, credits:0 };
+      $('#sgpaValue').textContent = sgpa.toFixed(2);
+      setRing($('#ringSGPA'), sgpa, 4);
+
+      // target
+      const target = state.target; $('#targetValue').textContent = target.toFixed(2);
+      setRing($('#ringTarget'), Math.min(cgpa, target), target);
+
+      // Semester summary
+      $('#sumCourses').textContent = active ? active.courses.length : 0;
+      $('#sumCredits').textContent = credits;
+      $('#sumSGPA').textContent = sgpa.toFixed(2);
+
+      // Standing pill
+      const pill = $('#standingPill');
+      pill.textContent = cgpa >= 3.5 ? 'Dean\'s List range' : (cgpa >= 2.0 ? 'Good standing' : 'Probation risk');
+
+      // Planner sync
+      renderPlanner();
+      renderInsights();
+      drawSpark();
+    }
+
+    // ===== Import/Export =====
+    $('#exportBtn').onclick = () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = 'cgpa-studio.json'; a.click();
+      URL.revokeObjectURL(url);
+    };
+    $('#importBtn').onclick = () => $('#fileInput').click();
+    $('#fileInput').addEventListener('change', async (e)=>{
+      const file = e.target.files[0]; if (!file) return;
+      const text = await file.text();
+      try { const obj = JSON.parse(text); Object.assign(state, obj); save(); renderScale(); renderSemesters(); updateAll(); }
+      catch { alert('Invalid file.'); }
+      e.target.value = '';
+    });
+
+    // ===== Toolbar & Buttons =====
+    $('#themeBtn').onclick = () => setTheme(state.theme === 'dark' ? 'light' : 'dark');
+    $('#targetInput').addEventListener('input', (e)=>{ state.target = clamp(parseFloat(e.target.value)||0, 0, 4); save(); updateAll(); });
+    $('#recalcToTarget').onclick = () => { switchTab('planner'); $('#btnNudge').click(); };
+    $('#btnNudge').onclick = () => {
+      // lightly nudge planner sliders upward toward target
+      const sliders = $$('#plannerPanel input[type="range"]');
+      sliders.forEach(s=>{ const v = parseFloat(s.value); s.value = (v + 0.1).toFixed(2); s.dispatchEvent(new Event('input')); });
+    };
+    $('#btnHonor').onclick = () => {
+      const { cgpa } = calcCGPA();
+      alert(cgpa>=3.5 ? 'You\'re in the honor-range! Keep it up.' : 'Aim for 3.5+ to reach typical Dean\'s List range.');
+    };
+    $('#btnTip').onclick = () => {
+      alert(quotes[Math.floor(Math.random()*quotes.length)]);
+    };
+    $('#calcNeeded').onclick = () => {
+      const n = creditsNeededForTarget();
+      $('#neededCredits').textContent = n;
+    };
+
+    // ===== Tabs
+    $$('.tab').forEach(t=> t.addEventListener('click', ()=> switchTab(t.dataset.tab)));
+
+    // ===== Scale controls
+    $('#addScaleRow').onclick = ()=>{ state.scale.push({grade:'New', point:0, min:0}); save(); renderScale(); updateAll(); };
+    $('#resetScale').onclick = ()=>{ state.scale = JSON.parse(JSON.stringify(defaultScale)); save(); renderScale(); updateAll(); };
+
+    // ===== Quote rotate =====
+    function rotateQuote(){ $('#quote').textContent = quotes[Math.floor(Math.random()*quotes.length)]; }
+    setInterval(rotateQuote, 8000);
+
+    // ===== Boot =====
+    (function init(){
+      setTheme(state.theme);
+      $('#targetInput').value = state.target.toFixed(2);
+      renderScale();
+      renderSemesters();
+      updateAll();
+      rotateQuote();
+    })();
+  </script>
+</body>
+</html>
